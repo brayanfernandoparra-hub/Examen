@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .header h1 {
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .exam-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            margin: 5px 0;
+        }
+        
+        .warning-banner {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .warning-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            background-color: #fdfdfd;
+        }
+        
+        .question h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        
+        .options {
+            list-style-type: none;
+        }
+        
+        .option {
+            margin: 10px 0;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+        }
+        
+        .option.selected {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-prev {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-next {
+            background-color: #2575fc;
+            color: white;
+        }
+        
+        .btn-submit {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #2575fc;
+        }
+        
+        .violation-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(220, 53, 69, 0.95);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .violation-alert h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .violation-alert p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+        
+        .violation-count {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Examen de Conocimientos Generales</h1>
+            <p>Complete el examen en el tiempo establecido. No abra otras pestañas o ventanas.</p>
+        </div>
+        
+        <div class="exam-info">
+            <div class="info-item"><strong>Asignatura:</strong> Conocimientos Generales</div>
+            <div class="info-item"><strong>Preguntas:</strong> 5</div>
+            <div class="info-item"><strong>Tiempo:</strong> 10 minutos</div>
+            <div class="info-item"><strong>Intentos de salida:</strong> <span id="violation-count">0</span></div>
+        </div>
+        
+        <div class="warning-banner">
+            <div class="warning-icon">⚠️</div>
+            <div>
+                <strong>Advertencia:</strong> Este sistema monitorea la actividad durante el examen. 
+                Si abres otras pestañas o cambias de ventana, se registrará como una violación. 
+                Después de 3 violaciones, el examen se enviará automáticamente.
+            </div>
+        </div>
+        
+        <div class="timer" id="timer">10:00</div>
+        
+        <div class="question" id="question-1">
+            <h3>Pregunta 1: ¿Cuál es la capital de Francia?</h3>
+            <ul class="options">
+                <li class="option" data-question="1" data-option="A">Londres</li>
+                <li class="option" data-question="1" data-option="B">Berlín</li>
+                <li class="option" data-question="1" data-option="C">París</li>
+                <li class="option" data-question="1" data-option="D">Madrid</li>
+            </ul>
+        </div>
+        
+        <div class="question" id="question-2" style="display: none;">
+            <h3>Pregunta 2: ¿En qué año llegó el hombre a la Luna por primera vez?</h3>
+            <ul class="options">
+                <li class="option" data-question="2" data-option="A">1965</li>
+                <li class="option" data-question="2" data-option="B">1969</li>
+                <li class="option" data-question="2" data-option="C">1972</li>
+                <li class="option" data-question="2" data-option="D">1958</li>
+            </ul>
+        </div>
+        
+        <div class="question" id="question-3" style="display: none;">
+            <h3>Pregunta 3: ¿Cuál es el río más largo del mundo?</h3>
+            <ul class="options">
+                <li class="option" data-question="3" data-option="A">Nilo</li>
+                <li class="option" data-question="3" data-option="B">Amazonas</li>
+                <li class="option" data-question="3" data-option="C">Misisipi</li>
+                <li class="option" data-question="3" data-option="D">Yangtsé</li>
+            </ul>
+        </div>
+        
+        <div class="question" id="question-4" style="display: none;">
+            <h3>Pregunta 4: ¿Quién escribió "Cien años de soledad"?</h3>
+            <ul class="options">
+                <li class="option" data-question="4" data-option="A">Pablo Neruda</li>
+                <li class="option" data-question="4" data-option="B">Julio Cortázar</li>
+                <li class="option" data-question="4" data-option="C">Gabriel García Márquez</li>
+                <li class="option" data-question="4" data-option="D">Mario Vargas Llosa</li>
+            </ul>
+        </div>
+        
+        <div class="question" id="question-5" style="display: none;">
+            <h3>Pregunta 5: ¿Cuál es el elemento químico con símbolo "O"?</h3>
+            <ul class="options">
+                <li class="option" data-question="5" data-option="A">Oro</li>
+                <li class="option" data-question="5" data-option="B">Osmio</li>
+                <li class="option" data-question="5" data-option="C">Oxígeno</li>
+                <li class="option" data-question="5" data-option="D">Oganesón</li>
+            </ul>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-prev" id="prev-btn" disabled>Anterior</button>
+            <button class="btn-next" id="next-btn">Siguiente</button>
+            <button class="btn-submit" id="submit-btn" style="display: none;">Enviar Examen</button>
+        </div>
+    </div>
+    
+    <div class="violation-alert" id="violation-alert">
+        <h2>¡ADVERTENCIA!</h2>
+        <p>Has cambiado de pestaña o ventana. Esta acción ha sido registrada como una violación de las reglas del examen.</p>
+        <div class="violation-count" id="alert-violation-count">1</div>
+        <p>Después de 3 violaciones, el examen se enviará automáticamente.</p>
+        <button class="btn-next" style="margin-top: 20px;" onclick="closeViolationAlert()">Continuar Examen</button>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuestion = 1;
+        const totalQuestions = 5;
+        let timeLeft = 600; // 10 minutos en segundos
+        let violations = 0;
+        let timerInterval;
+        let answers = {};
+        
+        // Inicialización cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            startTimer();
+            setupEventListeners();
+            setupTabMonitoring();
+        });
+        
+        // Configurar el temporizador
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+        
+        // Actualizar la visualización del temporizador
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Cambiar color cuando quede poco tiempo
+            if (timeLeft < 60) {
+                document.getElementById('timer').style.color = '#dc3545';
+            }
+        }
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botones de navegación
+            document.getElementById('prev-btn').addEventListener('click', showPreviousQuestion);
+            document.getElementById('next-btn').addEventListener('click', showNextQuestion);
+            document.getElementById('submit-btn').addEventListener('click', submitExam);
+            
+            // Selección de opciones
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionNum = this.getAttribute('data-question');
+                    const optionValue = this.getAttribute('data-option');
+                    
+                    // Remover selección previa en esta pregunta
+                    document.querySelectorAll(`.option[data-question="${questionNum}"]`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Seleccionar la opción actual
+                    this.classList.add('selected');
+                    
+                    // Guardar respuesta
+                    answers[questionNum] = optionValue;
+                    
+                    // Actualizar estado de botones
+                    updateNavigationButtons();
+                });
+            });
+        }
+        
+        // Monitoreo de cambio de pestaña/ventana
+        function setupTabMonitoring() {
+            // Detectar cambio de pestaña/ventana
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    // El usuario cambió de pestaña/ventana
+                    violations++;
+                    document.getElementById('violation-count').textContent = violations;
+                    
+                    if (violations >= 3) {
+                        // Tercera violación: enviar examen automáticamente
+                        submitExam();
+                    } else {
+                        // Mostrar alerta de violación
+                        document.getElementById('alert-violation-count').textContent = violations;
+                        document.getElementById('violation-alert').style.display = 'flex';
+                    }
+                }
+            });
+            
+            // Prevenir acciones del teclado que podrían abrir nuevas pestañas
+            document.addEventListener('keydown', function(e) {
+                // Prevenir F5 (actualizar)
+                if (e.key === 'F5') {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // Prevenir Ctrl+T (nueva pestaña), Ctrl+N (nueva ventana), etc.
+                if (e.ctrlKey || e.metaKey) {
+                    if (e.key === 't' || e.key === 'T' || 
+                        e.key === 'n' || e.key === 'N' ||
+                        e.key === 'Tab') {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            });
+            
+            // Prevenir el menú contextual (clic derecho)
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        }
+        
+        // Cerrar alerta de violación
+        function closeViolationAlert() {
+            document.getElementById('violation-alert').style.display = 'none';
+        }
+        
+        // Mostrar pregunta anterior
+        function showPreviousQuestion() {
+            if (currentQuestion > 1) {
+                document.getElementById(`question-${currentQuestion}`).style.display = 'none';
+                currentQuestion--;
+                document.getElementById(`question-${currentQuestion}`).style.display = 'block';
+                updateNavigationButtons();
+            }
+        }
+        
+        // Mostrar siguiente pregunta
+        function showNextQuestion() {
+            if (currentQuestion < totalQuestions) {
+                document.getElementById(`question-${currentQuestion}`).style.display = 'none';
+                currentQuestion++;
+                document.getElementById(`question-${currentQuestion}`).style.display = 'block';
+                updateNavigationButtons();
+            }
+        }
+        
+        // Actualizar estado de los botones de navegación
+        function updateNavigationButtons() {
+            document.getElementById('prev-btn').disabled = currentQuestion === 1;
+            
+            if (currentQuestion === totalQuestions) {
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'block';
+            } else {
+                document.getElementById('next-btn').style.display = 'block';
+                document.getElementById('submit-btn').style.display = 'none';
+            }
+        }
+        
+        // Enviar examen
+        function submitExam() {
+            clearInterval(timerInterval);
+            
+            // Calcular puntuación
+            const correctAnswers = {
+                1: "C",
+                2: "B",
+                3: "B",
+                4: "C",
+                5: "C"
+            };
+            
+            let score = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (answers[i] === correctAnswers[i]) {
+                    score++;
+                }
+            }
+            
+            // Mostrar resultados
+            alert(`Examen enviado.\n\nPuntuación: ${score}/${totalQuestions}\nViolaciones: ${violations}\nTiempo restante: ${Math.floor(timeLeft/60)}:${(timeLeft%60).toString().padStart(2, '0')}`);
+            
+            // En un entorno real, aquí enviaríamos los resultados al servidor
+            console.log("Respuestas:", answers);
+            console.log("Puntuación:", score);
+            console.log("Violaciones:", violations);
+            console.log("Tiempo restante:", timeLeft);
+            
+            // Deshabilitar la interfaz
+            document.querySelectorAll('.option').forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            document.getElementById('prev-btn').disabled = true;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('submit-btn').disabled = true;
+        }
+    </script>
+</body>
+</html>
